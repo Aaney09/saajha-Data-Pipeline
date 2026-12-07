@@ -563,6 +563,44 @@ select *
 from  `adhoc.BAU_cohorts_2026`
 )
 
+---------------------------
+-- calling rounds 
+-------------------------
+, calling_rounds as(
+select
+-- pe.ParentId,
+-- pe.projectid,
+pe.assesseeActorid,
+count(distinct if(date(CallstartDatetime)   <=Round_1_assessment,CallstartDatetime,null )) as round_1_calls,
+count(distinct if(date(CallstartDatetime)>Round_1_assessment and  date(CallstartDatetime)<= ifnull(Round_2_Assessment,'2027-04-01') ,CallstartDatetime,null)   ) as round_2_calls,
+count(distinct if(date(CallstartDatetime) > Round_2_Assessment and date(CallstartDatetime) <= ifnull(Round_3_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_3_calls,
+
+count(distinct if(date(CallstartDatetime) > Round_3_Assessment and date(CallstartDatetime) <= ifnull(Round_4_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_4_calls,
+
+count(distinct if(date(CallstartDatetime) > Round_4_Assessment and date(CallstartDatetime) <= ifnull(Round_5_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_5_calls,
+
+count(distinct if(date(CallstartDatetime) > Round_5_Assessment and date(CallstartDatetime) <= ifnull(Round_6_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_6_calls,
+
+count(distinct if(date(CallstartDatetime) > Round_6_Assessment and date(CallstartDatetime) <= ifnull(Round_7_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_7_calls,
+
+count(distinct if(date(CallstartDatetime) > Round_7_Assessment and date(CallstartDatetime) <= ifnull(Round_8_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_8_calls,
+
+count(distinct if(date(CallstartDatetime) > Round_8_Assessment and date(CallstartDatetime) <= ifnull(Round_9_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_9_calls,
+
+count(distinct if(date(CallstartDatetime) > Round_9_Assessment and date(CallstartDatetime) <= ifnull(Round_10_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_10_calls,
+
+count(distinct if(date(CallstartDatetime) > Round_10_Assessment and date(CallstartDatetime) <= ifnull(Round_11_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_11_calls,
+
+count(distinct if(date(CallstartDatetime) > Round_11_Assessment and date(CallstartDatetime) <= ifnull(Round_12_Assessment, '2027-04-01'), CallstartDatetime, null)) as round_12_calls
+from ${ref("std_called")} c
+inner  join parent_journey_main_table pe
+on pe.assesseeActorid=c.childId
+where date(CallstartDatetime)>="2026-04-01"
+group by all
+)
+
+
+
 ---------------------------------------------------------------------------------------------------------------------------------------------------
 --   QUERY
 ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -584,19 +622,23 @@ when hm.highestRound >= 3 then 'Yes'
 else 'No' end ) as atLeast3MathAssessment,
 ac.dateofupload,
 ac.category,
-ac.cohort
+ac.cohort,
+cr.* except(assesseeActorId)
 
 from parent_journey_main_table pj
 left join improvement as im
 on pj.assesseeActorid=im.childid 
 left join regress r
 on pj.assesseeActorid=r.childid
+left join calling_rounds as cr
+on cr.assesseeActorId=pj.assesseeActorId
+
 
 left join highestHindiAssessment as hh
-using (assesseeActorid)
+on hh.assesseeActorid=pj.assesseeActorId
 
 left join highestMathAssessment as hm
-using (assesseeActorid)
+on hm.assesseeActorid=pj.assesseeActorId
 
 left join ws_engagement ws
 on ws.childid=pj.assesseeActorid
