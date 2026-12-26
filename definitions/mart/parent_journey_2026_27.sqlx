@@ -465,7 +465,9 @@ MAX(IF(round_number = 6 AND subject = 'hindi', worksheet_sent, 0)) AS round_6_hi
 MAX(IF(round_number = 7 AND subject = 'hindi', worksheet_sent, 0)) AS round_7_hindi_worksheet_sent,
 MAX(IF(round_number = 8 AND subject = 'hindi', worksheet_sent, 0)) AS round_8_hindi_worksheet_sent,
 MAX(IF(round_number = 9 AND subject = 'hindi', worksheet_sent, 0)) AS round_9_hindi_worksheet_sent,
-
+MAX(IF(round_number = 10 AND subject = 'hindi', worksheet_sent, 0)) AS round_10_hindi_worksheet_sent,
+MAX(IF(round_number = 11 AND subject = 'hindi', worksheet_sent, 0)) AS round_11_hindi_worksheet_sent,
+MAX(IF(round_number = 12 AND subject = 'hindi', worksheet_sent, 0)) AS round_12_hindi_worksheet_sent,
 -- Worksheet Sent - Math
 MAX(IF(round_number = 1 AND subject = 'math', worksheet_sent, 0)) AS round_1_math_worksheet_sent,
 MAX(IF(round_number = 2 AND subject = 'math', worksheet_sent, 0)) AS round_2_math_worksheet_sent,
@@ -476,6 +478,9 @@ MAX(IF(round_number = 6 AND subject = 'math', worksheet_sent, 0)) AS round_6_mat
 MAX(IF(round_number = 7 AND subject = 'math', worksheet_sent, 0)) AS round_7_math_worksheet_sent,
 MAX(IF(round_number = 8 AND subject = 'math', worksheet_sent, 0)) AS round_8_math_worksheet_sent,
 MAX(IF(round_number = 9 AND subject = 'math', worksheet_sent, 0)) AS round_9_math_worksheet_sent,
+MAX(IF(round_number = 10 AND subject = 'math', worksheet_sent, 0)) AS round_10_math_worksheet_sent,
+MAX(IF(round_number = 11 AND subject = 'math', worksheet_sent, 0)) AS round_11_math_worksheet_sent,
+MAX(IF(round_number = 12 AND subject = 'math', worksheet_sent, 0)) AS round_12_math_worksheet_sent,
 
 -- Worksheet Clicked - Hindi
 MAX(IF(round_number = 1 AND subject = 'hindi', worksheet_clicked, 0)) AS round_1_hindi_worksheet_clicked,
@@ -487,6 +492,9 @@ MAX(IF(round_number = 6 AND subject = 'hindi', worksheet_clicked, 0)) AS round_6
 MAX(IF(round_number = 7 AND subject = 'hindi', worksheet_clicked, 0)) AS round_7_hindi_worksheet_clicked,
 MAX(IF(round_number = 8 AND subject = 'hindi', worksheet_clicked, 0)) AS round_8_hindi_worksheet_clicked,
 MAX(IF(round_number = 9 AND subject = 'hindi', worksheet_clicked, 0)) AS round_9_hindi_worksheet_clicked,
+MAX(IF(round_number = 10 AND subject = 'hindi', worksheet_clicked, 0)) AS round_10_hindi_worksheet_clicked,
+MAX(IF(round_number = 11 AND subject = 'hindi', worksheet_clicked, 0)) AS round_11_hindi_worksheet_clicked,
+MAX(IF(round_number = 12 AND subject = 'hindi', worksheet_clicked, 0)) AS round_12_hindi_worksheet_clicked,
 
 -- Worksheet Clicked - Math
 MAX(IF(round_number = 1 AND subject = 'math', worksheet_clicked, 0)) AS round_1_math_worksheet_clicked,
@@ -498,6 +506,9 @@ MAX(IF(round_number = 6 AND subject = 'math', worksheet_clicked, 0)) AS round_6_
 MAX(IF(round_number = 7 AND subject = 'math', worksheet_clicked, 0)) AS round_7_math_worksheet_clicked,
 MAX(IF(round_number = 8 AND subject = 'math', worksheet_clicked, 0)) AS round_8_math_worksheet_clicked,
 MAX(IF(round_number = 9 AND subject = 'math', worksheet_clicked, 0)) AS round_9_math_worksheet_clicked,
+MAX(IF(round_number = 10 AND subject = 'math', worksheet_clicked, 0)) AS round_10_math_worksheet_clicked,
+MAX(IF(round_number = 11 AND subject = 'math', worksheet_clicked, 0)) AS round_11_math_worksheet_clicked,
+MAX(IF(round_number = 12 AND subject = 'math', worksheet_clicked, 0)) AS round_12_math_worksheet_clicked,
 
 -- Worksheet Completed - Hindi
 MAX(IF(round_number = 1 AND subject = 'hindi', worksheet_completed, 0)) AS round_1_hindi_worksheet_completed,
@@ -509,6 +520,9 @@ MAX(IF(round_number = 6 AND subject = 'hindi', worksheet_completed, 0)) AS round
 MAX(IF(round_number = 7 AND subject = 'hindi', worksheet_completed, 0)) AS round_7_hindi_worksheet_completed,
 MAX(IF(round_number = 8 AND subject = 'hindi', worksheet_completed, 0)) AS round_8_hindi_worksheet_completed,
 MAX(IF(round_number = 9 AND subject = 'hindi', worksheet_completed, 0)) AS round_9_hindi_worksheet_completed,
+MAX(IF(round_number = 10 AND subject = 'hindi', worksheet_completed, 0)) AS round_10_hindi_worksheet_completed,
+MAX(IF(round_number = 11 AND subject = 'hindi', worksheet_completed, 0)) AS round_11_hindi_worksheet_completed,
+MAX(IF(round_number = 12 AND subject = 'hindi', worksheet_completed, 0)) AS round_12_hindi_worksheet_completed,
 
 -- Worksheet Completed - Math
 MAX(IF(round_number = 1 AND subject = 'math', worksheet_completed, 0)) AS round_1_math_worksheet_completed,
@@ -520,6 +534,9 @@ MAX(IF(round_number = 6 AND subject = 'math', worksheet_completed, 0)) AS round_
 MAX(IF(round_number = 7 AND subject = 'math', worksheet_completed, 0)) AS round_7_math_worksheet_completed,
 MAX(IF(round_number = 8 AND subject = 'math', worksheet_completed, 0)) AS round_8_math_worksheet_completed,
 MAX(IF(round_number = 9 AND subject = 'math', worksheet_completed, 0)) AS round_9_math_worksheet_completed,
+MAX(IF(round_number = 10 AND subject = 'math', worksheet_completed, 0)) AS round_10_math_worksheet_completed,
+MAX(IF(round_number = 11 AND subject = 'math', worksheet_completed, 0)) AS round_11_math_worksheet_completed,
+MAX(IF(round_number = 12 AND subject = 'math', worksheet_completed, 0)) AS round_12_math_worksheet_completed,
 
 max(if(round_number=1 and subject='hindi', engagement_percentage, 0)) as round_1_hindi_engagement,
 max(if(round_number=2 and subject='hindi', engagement_percentage, 0)) as round_2_hindi_engagement,
@@ -530,6 +547,10 @@ max(if(round_number=6 and subject='hindi', engagement_percentage, 0)) as round_6
 max(if(round_number=7 and subject='hindi', engagement_percentage, 0)) as round_7_hindi_engagement,
 max(if(round_number=8 and subject='hindi', engagement_percentage, 0)) as round_8_hindi_engagement,
 max(if(round_number=9 and subject='hindi', engagement_percentage, 0)) as round_9_hindi_engagement,
+max(if(round_number=10 and subject='hindi', engagement_percentage, 0)) as round_10_hindi_engagement,
+max(if(round_number=11 and subject='hindi', engagement_percentage, 0)) as round_11_hindi_engagement,
+max(if(round_number=12 and subject='hindi', engagement_percentage, 0)) as round_12_hindi_engagement,
+
 -- Math
 max(if(round_number=1 and subject='math', engagement_percentage, 0)) as round_1_math_engagement,
 max(if(round_number=2 and subject='math', engagement_percentage, 0)) as round_2_math_engagement,
@@ -539,7 +560,11 @@ max(if(round_number=5 and subject='math', engagement_percentage, 0)) as round_5_
 max(if(round_number=6 and subject='math', engagement_percentage, 0)) as round_6_math_engagement,
 max(if(round_number=7 and subject='math', engagement_percentage, 0)) as round_7_math_engagement,
 max(if(round_number=8 and subject='math', engagement_percentage, 0)) as round_8_math_engagement,
-max(if(round_number=9 and subject='math', engagement_percentage, 0)) as round_9_math_engagement
+max(if(round_number=9 and subject='math', engagement_percentage, 0)) as round_9_math_engagement,
+max(if(round_number=10 and subject='math', engagement_percentage, 0)) as round_10_math_engagement,
+max(if(round_number=11 and subject='math', engagement_percentage, 0)) as round_11_math_engagement,
+max(if(round_number=12 and subject='math', engagement_percentage, 0)) as round_12_math_engagement
+
 
 from whatsapp.childwise_roundwise_worksheet_engagement
 group by 1

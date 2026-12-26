@@ -1,0 +1,121 @@
+
+config {
+    type: "table",
+    tags: ["call_daily",'once_daily'],
+    schema:"calls"
+}
+
+WITH
+-- One row per agent + parent + date
+parent_day AS (
+  SELECT
+    AgentName,
+    ParentId,
+    ExtractionDate,
+    MIN(CallPriority)            AS PriorityOrder,
+    MIN(ActualScheduledDateTime) AS scheduled_at,
+    MIN(CallStartDateTime)       AS first_attempt_at
+  FROM saajhadata.platform_commons.rosterCallWithPrioritisation
+  GROUP BY AgentName, ParentId, ExtractionDate
+),
+
+-- Every call actually made, with the time of the call that followed it
+calls AS (
+  SELECT
+    AgentName,
+    ParentId,
+    ExtractionDate,
+    RescheduledTimeStamp,
+    FeedbackType,
+    ROW_NUMBER() OVER (
+      PARTITION BY AgentName, ParentId, ExtractionDate
+      ORDER BY CallStartDateTime, CallLogId
+    ) AS call_no,
+    LEAD(FeedbackType) OVER (
+      PARTITION BY AgentName, ParentId, ExtractionDate
+      ORDER BY CallStartDateTime, CallLogId
+    ) AS next_feedback,
+    LEAD(CallStartDateTime) OVER (
+      PARTITION BY AgentName, ParentId, ExtractionDate
+      ORDER BY CallStartDateTime, CallLogId
+    ) AS next_attempt_at
+  FROM saajhadata.platform_commons.rosterCallWithPrioritisation
+  WHERE CallStartDateTime IS NOT NULL
+),
+
+-- All scheduled calls of the day
+schedules AS (
+  -- 1) the first call schedule
+  SELECT
+    p.AgentName,
+    p.ParentId,
+    p.ExtractionDate,
+    p.PriorityOrder,
+    CASE
+      WHEN TIME(p.scheduled_at) = TIME '00:00:00'
+        THEN COALESCE(p.first_attempt_at, p.scheduled_at)
+      ELSE p.scheduled_at
+    END AS schedule_at,
+    p.first_attempt_at AS attempt_at,
+    f.FeedbackType AS attempt_feedback,
+    TIME(p.scheduled_at) = TIME '00:00:00' AS no_schedule
+  FROM parent_day AS p
+  LEFT JOIN calls AS f
+    ON  p.AgentName      = f.AgentName
+    AND p.ParentId       = f.ParentId
+    AND p.ExtractionDate = f.ExtractionDate
+    AND f.call_no = 1
+
+  UNION ALL
+
+  -- 2) each same-day reschedule; the next call is its attempt
+  SELECT
+    c.AgentName,
+    c.ParentId,
+    c.ExtractionDate,
+    p.PriorityOrder,
+    c.RescheduledTimeStamp AS schedule_at,
+    c.next_attempt_at      AS attempt_at,
+    c.next_feedback        AS attempt_feedback,
+    TIME(c.RescheduledTimeStamp) = TIME '00:00:00' AS no_schedule
+  FROM calls AS c
+  JOIN parent_day AS p
+    ON  c.AgentName      = p.AgentName
+    AND c.ParentId       = p.ParentId
+    AND c.ExtractionDate = p.ExtractionDate
+  WHERE DATE(c.RescheduledTimeStamp) = c.ExtractionDate
+)
+
+-- One result per scheduled call
+SELECT
+  AgentName,
+  PriorityOrder,
+  ExtractionDate,
+  COUNT(DISTINCT ParentId)    AS UniqueParents,
+  COUNT(*)                    AS ScheduledCalls,
+  COUNT(attempt_at)           AS Attempted,
+  COUNTIF(attempt_at IS NULL) AS NotAttempted,
+  COUNTIF(attempt_at IS NOT NULL AND no_schedule)
+                              AS NoSchedule_attempted,
+  COUNTIF(NOT no_schedule
+          AND ABS(TIMESTAMP_DIFF(attempt_at, schedule_at, SECOND)) <= 3600)
+                              AS CorrectCalls,
+  COUNTIF(NOT no_schedule
+          AND ABS(TIMESTAMP_DIFF(attempt_at, schedule_at, SECOND)) > 3600)
+                              AS IncorrectCalls,
+
+  -- resolved calls in each group
+  COUNTIF(NOT no_schedule
+          AND ABS(TIMESTAMP_DIFF(attempt_at, schedule_at, SECOND)) <= 3600
+          AND attempt_feedback = 'CALL_LOG_FEEDBACK_TYPE.RESOLVED')
+                              AS CorrectResolved,
+  COUNTIF(NOT no_schedule
+          AND ABS(TIMESTAMP_DIFF(attempt_at, schedule_at, SECOND)) > 3600
+          AND attempt_feedback = 'CALL_LOG_FEEDBACK_TYPE.RESOLVED')
+                              AS IncorrectResolved,
+  COUNTIF(attempt_at IS NOT NULL AND no_schedule
+          AND attempt_feedback = 'CALL_LOG_FEEDBACK_TYPE.RESOLVED')
+                              AS NoScheduleResolved
+FROM schedules
+GROUP BY AgentName, PriorityOrder, ExtractionDate
+ORDER BY ExtractionDate, AgentName, PriorityOrder
