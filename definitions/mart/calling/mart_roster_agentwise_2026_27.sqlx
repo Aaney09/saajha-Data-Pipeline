@@ -77,7 +77,7 @@ group by all)
 If(u.Projectid =1103935 ,'Impact Evaluation','Other Projects') AS project_name,
 count(distinct ParentId)unique_scheduledParents,
   count(distinct if(CallStartDateTime is not null,parentid,null))uniqueParentsDialed,
-  count(distinct CallStartDateTime)totalDials,
+  count(distinct concat(parentid,CallStartDateTime))totalDials,
 from ${ref("roster" )}r -- inner join user
 inner join ${ref("User")} u
 on r.parentid=u.userid
